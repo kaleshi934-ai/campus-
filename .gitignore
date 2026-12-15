@@ -8,6 +8,8 @@ __pycache__/
 .env
 *.secret_key
 .secret_key
+*.sso_secret
+.sso_secret
 
 # Local SQLite Databases & Backups
 *.db

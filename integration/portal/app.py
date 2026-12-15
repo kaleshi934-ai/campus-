@@ -13,7 +13,7 @@ if str(SHARED_DIR) not in sys.path:
 from auth import auth_bp, get_current_portal_user, get_user_memberships, portal_login_required
 from config import Config
 from database.db import close_db, get_db, init_db, log_portal_event
-from proxy import forward_to_module
+from proxy import dispatch_in_process, forward_to_module
 from sso_helper import create_sso_token
 
 csrf = CSRFProtect()
@@ -112,6 +112,9 @@ def create_app(test_config: dict | None = None) -> Flask:
         memberships = get_user_memberships(user["id"])
         if module_key not in memberships:
             abort(403)
+        in_process = app.config.get("IN_PROCESS_BACKENDS") or {}
+        if module_key in in_process:
+            return dispatch_in_process(in_process[module_key], module_key, subpath)
         backend_url = app.config["MODULE_BACKENDS"][module_key]
         return forward_to_module(backend_url, module_key, subpath)
 

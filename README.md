@@ -84,7 +84,14 @@ When we build each website, it will include:
 
 ## How to Run the Integrated EduSphere Platform (Port 5000)
 
-After all three standalone apps are built and tested, run the integrated **EduSphere** portal + all three backends with one command:
+After all three standalone apps are built and tested, you can run the entire platform in one process from the root folder (same entrypoint used on Vercel):
+
+```powershell
+cd C:\Users\USER\.gemini\antigravity\scratch\EduSphere
+.\integration\portal\.venv\Scripts\python.exe app.py
+```
+
+Or run the multi-process launcher inside `integration/`:
 
 ```powershell
 cd C:\Users\USER\.gemini\antigravity\scratch\EduSphere\integration
@@ -93,6 +100,16 @@ cd C:\Users\USER\.gemini\antigravity\scratch\EduSphere\integration
 
 - Open in browser: `http://127.0.0.1:5000`
 - Press `Ctrl + C` to stop. See [integration/README.md](integration/README.md) for EduSphere demo credentials and architecture details.
+
+---
+
+## Vercel Deployment Guide
+
+- **Entrypoint & Config:** Root [app.py](app.py) (exports `app` and `application`), [vercel.json](vercel.json), and [requirements.txt](requirements.txt).
+- **Required Vercel Environment Variables:**
+  - `SECRET_KEY` — long random string for Flask session cookies across serverless cold starts
+  - `EDUSPHERE_SSO_SECRET` — long random string for short-lived SSO tokens between the Portal and modules
+- **Storage Note:** On Vercel (`VERCEL=1`), read-only filesystem protections automatically route SQLite databases and uploads to `/tmp/`. Because `/tmp/` on Vercel serverless is ephemeral, connect a hosted database (e.g., PostgreSQL) and cloud object storage before relying on Vercel for permanent production records.
 
 ---
 
