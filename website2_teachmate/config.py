@@ -32,5 +32,6 @@ class Config:
     DATABASE_PATH = str(BASE_DIR / "database" / "teachmate.db")
     PORT = int(os.environ.get("PORT", "5002"))
     DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
+    SESSION_COOKIE_NAME = "teachmate_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

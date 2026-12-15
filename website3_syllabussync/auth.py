@@ -1,7 +1,10 @@
 """Authentication and role-based access control for SyllabusSync."""
 
 from functools import wraps
+import os
+from pathlib import Path
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash
 
 from database.db import get_db
@@ -111,9 +114,47 @@ def login():
     return render_template("login.html")
 
 
+@auth_bp.route("/sso")
+def sso_login():
+    """Verify a short-lived signed token from the EduSphere Portal (integrated mode only)."""
+    token = request.args.get("token", "")
+    secret = os.environ.get("EDUSPHERE_SSO_SECRET", "").strip()
+    if not secret:
+        secret_path = Path(__file__).resolve().parent.parent / "integration" / "portal" / "database" / ".sso_secret"
+        if secret_path.exists():
+            secret = secret_path.read_text(encoding="utf-8").strip()
+    if not secret or not token:
+        abort(403)
+
+    serializer = URLSafeTimedSerializer(secret)
+    try:
+        payload = serializer.loads(token, salt="edusphere-sso-v1", max_age=60)
+    except (BadSignature, SignatureExpired):
+        abort(403)
+
+    if payload.get("module") != "syllabussync":
+        abort(403)
+
+    user = get_db().execute(
+        "SELECT * FROM users WHERE username = ? AND is_active = 1",
+        (payload.get("target_username", ""),),
+    ).fetchone()
+    if user is None or user["role"] != payload.get("role"):
+        abort(403)
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session["role"] = user["role"]
+    session["portal_return_url"] = "/"
+    return redirect(dashboard_url_for_role(user["role"]))
+
+
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
     """Sign out safely via CSRF-protected POST."""
+    portal_url = session.get("portal_return_url")
     session.clear()
     flash("You have been signed out.", "info")
+    if portal_url:
+        return redirect(portal_url)
     return redirect(url_for("home"))

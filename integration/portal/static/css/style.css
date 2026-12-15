@@ -1,0 +1,44 @@
+/* Unified EduSphere Portal theme */
+
+:root {
+    --edu-navy: #0f172a;
+    --edu-blue: #1d4ed8;
+    --edu-bg: #f8fafc;
+}
+
+body {
+    background-color: var(--edu-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-edusphere {
+    background-color: var(--edu-navy);
+}
+
+.hero-edusphere {
+    background: linear-gradient(135deg, #0f172a, #1e40af);
+    color: #ffffff;
+    border-radius: 0.75rem;
+}
+
+.workspace-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.workspace-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}

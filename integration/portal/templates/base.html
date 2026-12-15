@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduSphere{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-edusphere shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">EduSphere</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home') }}">Home</a>
+                    </li>
+                    {% if portal_user %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('workspaces') }}">Choose a Workspace</a>
+                        </li>
+                        {% if 'academic360' in memberships %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('open_module', module_key='academic360') }}">Academic360</a>
+                            </li>
+                        {% endif %}
+                        {% if 'teachmate' in memberships %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('open_module', module_key='teachmate') }}">TeachMate</a>
+                            </li>
+                        {% endif %}
+                        {% if 'syllabussync' in memberships %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('open_module', module_key='syllabussync') }}">SyllabusSync</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('account') }}">My Account</a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    {% if portal_user %}
+                        <li class="nav-item">
+                            <span class="navbar-text text-white small">
+                                {{ portal_user.full_name }}
+                                <span class="badge bg-light text-dark ms-1">{{ portal_user.institution_type }}</span>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-light btn-sm fw-semibold" href="{{ url_for('auth.login') }}">Sign In</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="py-3 mt-4">
+        <div class="container text-center text-muted small">
+            EduSphere Integrated Platform (Port 5000) — Connects Academic360, TeachMate, and SyllabusSync
+            with isolated module databases and explicit institution/role access control.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

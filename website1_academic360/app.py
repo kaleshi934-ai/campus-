@@ -2,6 +2,7 @@
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
 from academic_logic import calculate_subject_attendance, calculate_subject_marks
@@ -21,6 +22,8 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     if test_config:
         app.config.update(test_config)
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_prefix=1)
 
     csrf.init_app(app)
     app.teardown_appcontext(close_db)

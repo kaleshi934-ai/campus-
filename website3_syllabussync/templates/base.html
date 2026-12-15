@@ -17,6 +17,11 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
+                    {% if session.get('portal_return_url') %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-warning" href="{{ session.get('portal_return_url') }}">&larr; EduSphere Portal</a>
+                        </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('home') }}">Home</a>
                     </li>

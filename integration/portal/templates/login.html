@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — EduSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Sign In to EduSphere</h1>
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm bg-white">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Scoped EduSphere Demo Accounts</h2>
+                <p class="text-muted small">
+                    Each account only sees the workspaces matching its institution and role:
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Username</th><th>Password</th><th>Institution</th><th>Authorized Workspaces</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>edusphere_admin</code></td><td><code>EduSphere@123</code></td><td>Multi-Campus Demo</td><td>Academic360, TeachMate, SyllabusSync</td></tr>
+                            <tr><td><code>aarav_ktu</code></td><td><code>Student@123</code></td><td>KTU Engineering College</td><td>Academic360 (Student), SyllabusSync (Student)</td></tr>
+                            <tr><td><code>anitha_ktu</code></td><td><code>Faculty@123</code></td><td>KTU Engineering College</td><td>Academic360 (Faculty), SyllabusSync (Teacher)</td></tr>
+                            <tr><td><code>priya_school</code></td><td><code>Teacher@123</code></td><td>Partner High School</td><td>TeachMate (Teacher) only</td></tr>
+                            <tr><td><code>principal_school</code></td><td><code>Admin@123</code></td><td>Partner High School</td><td>TeachMate (School Admin) only</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

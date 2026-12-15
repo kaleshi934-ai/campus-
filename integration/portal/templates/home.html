@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Home — EduSphere{% endblock %}
+
+{% block content %}
+<section class="hero-edusphere p-4 p-md-5 mb-4 shadow-sm">
+    <span class="badge bg-light text-dark mb-2">Integrated Platform (Port 5000)</span>
+    <h1 class="display-6 fw-bold mb-3">Welcome to EduSphere</h1>
+    <p class="lead mb-4">
+        One unified academic &amp; campus portal connecting <strong>KTU Academic360</strong>,
+        <strong>TeachMate</strong>, and <strong>SyllabusSync</strong> — while preserving each module's
+        own database, approvals, audit logs, and institution-specific role boundaries.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        {% if portal_user %}
+            <a href="{{ url_for('workspaces') }}" class="btn btn-light fw-semibold">Choose a Workspace</a>
+            <a href="{{ url_for('account') }}" class="btn btn-outline-light">My Account</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-light fw-semibold">Sign In to EduSphere</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="row g-4">
+    {% for key, info in module_catalog.items() %}
+    <div class="col-md-4">
+        <div class="card workspace-card h-100 bg-white p-3">
+            <div class="card-body">
+                <span class="badge bg-{{ info.color }}-subtle text-{{ info.color }} mb-2">{{ info.badge }}</span>
+                <h2 class="h5 card-title">{{ info.name }}</h2>
+                <p class="card-text text-muted small mb-0">{{ info.tagline }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

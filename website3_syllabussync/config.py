@@ -34,5 +34,6 @@ class Config:
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB lecture notes upload limit
     PORT = int(os.environ.get("PORT", "5003"))
     DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
+    SESSION_COOKIE_NAME = "syllabussync_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

@@ -34,5 +34,6 @@ class Config:
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB upload limit
     PORT = int(os.environ.get("PORT", "5001"))
     DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
+    SESSION_COOKIE_NAME = "academic360_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

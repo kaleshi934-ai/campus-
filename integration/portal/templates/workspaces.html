@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Choose a Workspace — EduSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Choose a Workspace</h1>
+        <p class="text-muted mb-0">
+            Showing only the EduSphere modules assigned to <strong>{{ portal_user.full_name }}</strong> ({{ portal_user.institution_type }}).
+        </p>
+    </div>
+    <a href="{{ url_for('account') }}" class="btn btn-outline-secondary btn-sm">My Account &amp; Permissions</a>
+</div>
+
+<div class="row g-4">
+    {% for key, m in memberships.items() %}
+        {% set info = module_catalog[key] %}
+        <div class="col-md-4">
+            <div class="card workspace-card h-100 bg-white p-3">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-{{ info.color }}-subtle text-{{ info.color }} align-self-start mb-2">
+                        {{ m.institution_label }} · Role: {{ m.module_role }}
+                    </span>
+                    <h2 class="h5 card-title">{{ info.name }}</h2>
+                    <p class="card-text text-muted small flex-grow-1">{{ info.tagline }}</p>
+                    <a href="{{ url_for('open_module', module_key=key) }}" class="btn btn-{{ info.color }} w-100 mt-2">
+                        Open {{ info.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning">No module memberships are assigned to your account.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

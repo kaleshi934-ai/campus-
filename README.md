@@ -82,9 +82,33 @@ When we build each website, it will include:
 
 ---
 
+## How to Run the Integrated EduSphere Platform (Port 5000)
+
+After all three standalone apps are built and tested, run the integrated **EduSphere** portal + all three backends with one command:
+
+```powershell
+cd C:\Users\USER\.gemini\antigravity\scratch\EduSphere\integration
+.\portal\.venv\Scripts\python.exe run_edusphere.py
+```
+
+- Open in browser: `http://127.0.0.1:5000`
+- Press `Ctrl + C` to stop. See [integration/README.md](integration/README.md) for EduSphere demo credentials and architecture details.
+
+---
+
+## Known Limitations & Future Improvements
+
+- **Local SQLite Prototype:** Uses local SQLite databases (`*.db`), which are ideal for local/single-server prototypes. Deploying to stateless serverless hosts (such as Vercel) would require migrating to a hosted database (e.g., PostgreSQL) and cloud object storage for uploaded PDFs/certificates.
+- **Official Institutional Data:** Seeded schemes, rules, subjects, timetables, and syllabi are clearly labelled **sample demo data** and should be replaced with verified college/school records before production use.
+- **Notifications:** Substitution approvals and correction status updates appear in-app; email/SMS notifications can be added in a future release.
+
+---
+
 ## Progress Log
 
 - **2026-12-15 — Stage 0 Complete:** Created the `EduSphere` project directory structure inside `C:\Users\USER\.gemini\antigravity\scratch\EduSphere` and added this root `README.md`.
 - **2026-12-15 — Stage 1 Complete (Website 1: KTU Academic360):** Built, tested (`13/13` tests passing), and verified independently on port `5001` (6 subjects, attendance & configurable rules, internal marks & publication, correction requests, activity certificate upload & advisor verification, reports & audit logs).
 - **2026-12-15 — Stage 2 Complete (Website 2: TeachMate):** Built, tested (`5/5` tests passing), and verified independently on port `5002` (teacher/admin auth, timetable & workload rules, absence reporting & automatic vacancy detection, rule-based eligibility & fairness ranking, volunteer board, admin approval/override with anti-double-booking, substitution history & workload reports).
-- **2026-12-15 — Stage 3 Complete (Website 3: SyllabusSync):** Built, tested (`4/4` tests passing), and verified independently on port `5003` (Subject -> Module -> Topic hierarchy, syllabus versions, teacher coverage tracking & history, validated PDF/PPT/PPTX/TXT notes upload & protected downloads, separate student revision checklist, and completion/missing-notes reports). Next: Stage 4 (separate final test verification of all 3 websites) before Stage 5 EduSphere integration.
+- **2026-12-15 — Stage 3 Complete (Website 3: SyllabusSync):** Built, tested (`4/4` tests passing), and verified independently on port `5003` (Subject -> Module -> Topic hierarchy, syllabus versions, teacher coverage tracking & history, validated PDF/PPT/PPTX/TXT notes upload & protected downloads, separate student revision checklist, and completion/missing-notes reports).
+- **2026-12-15 — Stage 4 Complete:** Verified all three standalone applications separately (`22/22` tests passing); documented in `STAGE4_TEST_REPORT.md`.
+- **2026-12-15 — Stage 5 Complete (EduSphere Integration):** Built `integration/portal/` (`http://127.0.0.1:5000`), `shared_components/sso_helper.py`, `run_edusphere.py`, and `integration_tests/test_integration.py` with scoped module access, signed SSO tokens, reverse-proxy prefix support, and preserved standalone apps.

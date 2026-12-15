@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}My Account — EduSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">My EduSphere Account</h1>
+    <a href="{{ url_for('workspaces') }}" class="btn btn-outline-secondary btn-sm">Choose a Workspace</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 small">
+            <div class="col-md-3"><div class="text-muted">Full Name</div><div class="fw-semibold">{{ portal_user.full_name }}</div></div>
+            <div class="col-md-3"><div class="text-muted">Portal Username</div><div class="fw-semibold"><code>{{ portal_user.username }}</code></div></div>
+            <div class="col-md-3"><div class="text-muted">Email</div><div class="fw-semibold">{{ portal_user.email }}</div></div>
+            <div class="col-md-3"><div class="text-muted">Institution</div><div class="fw-semibold">{{ portal_user.institution_type }}</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Authorized Module Memberships</h2>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light"><tr><th>Module</th><th>Institution Scope</th><th>Module Role</th><th>Mapped Module User</th></tr></thead>
+                <tbody>
+                    {% for key, m in memberships.items() %}
+                    <tr>
+                        <td><strong>{{ module_catalog[key].name }}</strong></td>
+                        <td>{{ m.institution_label }}</td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ m.module_role }}</span></td>
+                        <td><code>{{ m.target_username }}</code></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
