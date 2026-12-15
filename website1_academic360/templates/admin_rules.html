@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Rules & Enrollments — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Configurable Rules &amp; Student Enrollments</h1>
+        <p class="text-muted mb-0">Customize attendance mark slabs, subject assessment components, and enrollments.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Attendance Mark Rules -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">1. Attendance Mark Slabs</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_attendance_rule">
+                    <div class="col-md-6">
+                        <select name="scheme_id" class="form-select form-select-sm" required>
+                            {% for s in schemes %}
+                                <option value="{{ s.id }}">{{ s.code }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <select name="subject_id" class="form-select form-select-sm">
+                            <option value="">All subjects in scheme</option>
+                            {% for sub in subjects %}
+                                <option value="{{ sub.id }}">Override: {{ sub.code }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" step="0.01" name="min_percent" class="form-control form-control-sm" placeholder="Min %" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" step="0.01" name="max_percent" class="form-control form-control-sm" placeholder="Max %" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" step="0.5" name="marks_awarded" class="form-control form-control-sm" placeholder="Marks" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Add Slab</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Scheme</th><th>Scope</th><th>Range</th><th>Marks</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rules %}
+                            <tr>
+                                <td><code>{{ r.scheme_code }}</code></td>
+                                <td>{{ r.subject_code or 'Scheme default' }}</td>
+                                <td>{{ r.min_percent }}% – {{ r.max_percent }}%</td>
+                                <td>{{ r.marks_awarded }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Assessment Components -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">2. Subject Assessment Components</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_component">
+                    <div class="col-md-5">
+                        <select name="subject_id" class="form-select form-select-sm" required>
+                            {% for sub in subjects %}
+                                <option value="{{ sub.id }}">{{ sub.code }} — {{ sub.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" name="name" class="form-control form-control-sm" placeholder="Component (e.g. Quiz 1)" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" step="0.5" name="max_marks" class="form-control form-control-sm" placeholder="Max Marks" value="10" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" step="0.1" name="weightage" class="form-control form-control-sm" placeholder="Weightage" value="1.0" required>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_attendance_component" value="1" id="attCompCheck">
+                            <label class="form-check-label small" for="attCompCheck">Attendance</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-sm">Add Component</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Subject</th><th>Component</th><th>Max</th><th>Weight</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for c in components %}
+                            <tr>
+                                <td><code>{{ c.subject_code }}</code></td>
+                                <td>{{ c.name }} {% if c.is_attendance_component %}<span class="badge bg-info-subtle text-info">Att</span>{% endif %}</td>
+                                <td>{{ c.max_marks }}</td>
+                                <td>{{ c.weightage }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Enrollments -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">3. Enroll Students in Subjects</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="enroll_student">
+                    <div class="col-md-5">
+                        <select name="student_id" class="form-select form-select-sm" required>
+                            {% for st in students %}
+                                <option value="{{ st.id }}">{{ st.register_number or st.username }} — {{ st.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <select name="subject_id" class="form-select form-select-sm" required>
+                            {% for sub in subjects %}
+                                <option value="{{ sub.id }}">{{ sub.code }} — {{ sub.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Enroll</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Student</th><th>Subject</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for enr in enrollments %}
+                            <tr>
+                                <td><code>{{ enr.username }}</code> — {{ enr.full_name }}</td>
+                                <td><code>{{ enr.subject_code }}</code> — {{ enr.subject_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Correction Requests — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Correction Requests</h1>
+        <p class="text-muted mb-0">
+            Report suspected marks or attendance discrepancies. Digital requests support — and do not replace — official college correction procedures.
+        </p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">Submit a Correction Request</h2>
+                {% if subjects %}
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="subject_id" class="form-label small">Subject</label>
+                        <select id="subject_id" name="subject_id" class="form-select form-select-sm" required>
+                            {% for sub in subjects %}
+                                <option value="{{ sub.id }}">{{ sub.code }} — {{ sub.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="record_type" class="form-label small">Record Type</label>
+                        <select id="record_type" name="record_type" class="form-select form-select-sm" required>
+                            <option value="marks">Internal Marks</option>
+                            <option value="attendance">Attendance</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="component_id" class="form-label small">Component (if Marks)</label>
+                        <select id="component_id" name="component_id" class="form-select form-select-sm">
+                            <option value="">Not applicable / Attendance</option>
+                            {% for c in components %}
+                                <option value="{{ c.id }}">{{ c.subject_code }} — {{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="current_reported_value" class="form-label small">Currently Shown</label>
+                            <input type="text" id="current_reported_value" name="current_reported_value"
+                                   class="form-control form-control-sm" placeholder="e.g. 11.0" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="requested_value" class="form-label small">Expected Value</label>
+                            <input type="text" id="requested_value" name="requested_value"
+                                   class="form-control form-control-sm" placeholder="e.g. 13.0" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reason" class="form-label small">Reason / Supporting Details</label>
+                        <textarea id="reason" name="reason" rows="3" class="form-control form-control-sm"
+                                  placeholder="Explain the discrepancy clearly (e.g. Q3 totaling error on paper)" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Request</button>
+                </form>
+                {% else %}
+                    <p class="text-muted mb-0">Enroll in at least one subject before submitting a request.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">My Request Status</h2>
+                {% if requests_list %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Type</th>
+                                    <th>Shown &rarr; Requested</th>
+                                    <th>Status</th>
+                                    <th>Faculty Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in requests_list %}
+                                <tr>
+                                    <td><code>{{ r.subject_code }}</code>{% if r.component_name %}<br><span class="text-muted">{{ r.component_name }}</span>{% endif %}</td>
+                                    <td>{{ r.record_type|capitalize }}</td>
+                                    <td>{{ r.current_reported_value }} &rarr; <strong>{{ r.requested_value }}</strong></td>
+                                    <td>
+                                        {% if r.status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elif r.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% elif r.status == 'clarification_requested' %}
+                                            <span class="badge bg-warning text-dark">Clarification Requested</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ r.faculty_remarks or '—' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No correction requests submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Change History (Audit Trail)</h2>
+                {% if change_history %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 small">
+                            <thead class="table-light">
+                                <tr><th>Time</th><th>Editor</th><th>Action</th><th>Old &rarr; New</th><th>Reason</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for h in change_history %}
+                                <tr>
+                                    <td>{{ h.created_at }}</td>
+                                    <td>{{ h.editor_name }}</td>
+                                    <td>{{ h.action }}</td>
+                                    <td>{{ h.old_value }} &rarr; {{ h.new_value }}</td>
+                                    <td>{{ h.reason }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No change history recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

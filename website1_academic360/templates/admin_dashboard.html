@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Administrator Dashboard</h1>
+        <p class="text-muted mb-0">Manage configurable schemes, batches, subjects, and academic users.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_manage') }}" class="btn btn-primary">Manage Academics</a>
+        <a href="{{ url_for('academic.admin_rules') }}" class="btn btn-outline-primary">Rules &amp; Enrollments</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Students</div>
+            <div class="h2 fw-bold text-primary mb-0">{{ counts.students }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Faculty</div>
+            <div class="h2 fw-bold text-primary mb-0">{{ counts.faculty }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Schemes</div>
+            <div class="h2 fw-bold text-success mb-0">{{ counts.schemes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Batches</div>
+            <div class="h2 fw-bold text-success mb-0">{{ counts.batches }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Subjects</div>
+            <div class="h2 fw-bold text-dark mb-0">{{ counts.subjects }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Recent Audit Trail</h2>
+        {% if recent_logs %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Actor</th>
+                            <th>Entity</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td>{{ log.created_at }}</td>
+                            <td><code>{{ log.actor_name }}</code></td>
+                            <td>{{ log.entity_type }}</td>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.new_value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No audit records yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

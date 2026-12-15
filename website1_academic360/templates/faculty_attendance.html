@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Management — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Attendance Management</h1>
+        <p class="text-muted mb-0">Select a subject you teach and record class attendance hours.</p>
+    </div>
+    <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="mb-4 d-flex flex-wrap gap-2">
+    {% for sub in subjects %}
+        <a href="{{ url_for('academic.faculty_subject_attendance', subject_id=sub.id) }}"
+           class="btn btn-sm {{ 'btn-primary' if active_subject and active_subject.id == sub.id else 'btn-outline-primary' }}">
+            {{ sub.code }} — {{ sub.name }}
+        </a>
+    {% else %}
+        <div class="alert alert-info mb-0">No subjects assigned to you yet.</div>
+    {% endfor %}
+</div>
+
+{% if active_subject %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">Record Class Session ({{ active_subject.code }})</h2>
+                {% if student_summaries %}
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label for="class_date" class="form-label small">Class Date</label>
+                            <input type="date" id="class_date" name="class_date" value="{{ today_str }}"
+                                   class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hours_conducted" class="form-label small">Hours Conducted</label>
+                            <input type="number" step="0.5" min="0.5" max="12" id="hours_conducted"
+                                   name="hours_conducted" value="1" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    <th style="width: 120px;">Attended Hrs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in student_summaries %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.student.full_name }}</div>
+                                        <div class="text-muted">{{ item.student.register_number or item.student.username }}</div>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.5" min="0" max="12" value="1"
+                                               name="attended_{{ item.student.id }}"
+                                               class="form-control form-control-sm">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Class Attendance</button>
+                </form>
+                {% else %}
+                    <p class="text-muted mb-0">No students enrolled in this subject.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Calculated Student Attendance Summary</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Hours</th>
+                                <th>Percentage</th>
+                                <th>Attendance Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in student_summaries %}
+                            <tr>
+                                <td>{{ item.student.full_name }} (<code>{{ item.student.username }}</code>)</td>
+                                <td>{{ item.summary.hours_attended }} / {{ item.summary.hours_conducted }}</td>
+                                <td>
+                                    {% if item.summary.percentage is none %}
+                                        <span class="text-muted">No classes</span>
+                                    {% else %}
+                                        <span class="fw-semibold {{ 'text-success' if item.summary.meets_minimum else 'text-danger' }}">
+                                            {{ item.summary.percentage }}%
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.summary.attendance_marks }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Recent Recorded Sessions</h2>
+                {% if recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 small">
+                            <thead class="table-light">
+                                <tr><th>Date</th><th>Student</th><th>Attended / Conducted</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for s in recent_sessions %}
+                                <tr>
+                                    <td>{{ s.class_date }}</td>
+                                    <td>{{ s.student_name }}</td>
+                                    <td>{{ s.hours_attended }} / {{ s.hours_conducted }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No attendance sessions recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

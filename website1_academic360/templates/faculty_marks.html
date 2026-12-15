@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Enter & Publish Marks — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Enter &amp; Publish Internal Marks</h1>
+        <p class="text-muted mb-0">Enter component marks, control visibility with Publish, and sync rule-based attendance marks.</p>
+    </div>
+    <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="mb-4 d-flex flex-wrap gap-2">
+    {% for sub in subjects %}
+        <a href="{{ url_for('academic.faculty_subject_marks', subject_id=sub.id) }}"
+           class="btn btn-sm {{ 'btn-primary' if active_subject and active_subject.id == sub.id else 'btn-outline-primary' }}">
+            {{ sub.code }} — {{ sub.name }}
+        </a>
+    {% else %}
+        <div class="alert alert-info mb-0">No subjects assigned to you yet.</div>
+    {% endfor %}
+</div>
+
+{% if active_subject %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">Enter / Update Component Marks</h2>
+                {% if components and student_mark_rows %}
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="save_marks">
+
+                    <div class="mb-3">
+                        <label for="component_id" class="form-label small">Assessment Component</label>
+                        <select id="component_id" name="component_id" class="form-select form-select-sm" required>
+                            {% for comp in components %}
+                                <option value="{{ comp.id }}">
+                                    {{ comp.name }} (Max {{ comp.max_marks }}, Weight {{ comp.weightage }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr><th>Student</th><th style="width: 120px;">Marks</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in student_mark_rows %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ row.student.full_name }}</div>
+                                        <div class="text-muted">{{ row.student.register_number or row.student.username }}</div>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.5" min="0"
+                                               name="marks_{{ row.student.id }}"
+                                               placeholder="Leave blank"
+                                               class="form-control form-control-sm">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label small">Change Reason (Audit Trail)</label>
+                        <input type="text" id="reason" name="reason" class="form-control form-control-sm"
+                               placeholder="e.g. Series Test 1 evaluation">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_published" value="1" id="publishCheck" checked>
+                        <label class="form-check-label small" for="publishCheck">
+                            Publish immediately so students can view these marks
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Marks</button>
+                </form>
+                {% else %}
+                    <p class="text-muted mb-0">Ensure components and enrolled students exist for this subject.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 text-primary mb-2">Calculate Attendance Marks from Recorded Classes</h2>
+                <p class="text-muted small mb-3">
+                    Computes each student's attendance marks using the active scheme/subject rules and updates the Attendance component.
+                </p>
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="sync_attendance_marks">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="publish_attendance" value="1" id="pubAttCheck" checked>
+                        <label class="form-check-label small" for="pubAttCheck">Publish calculated attendance marks</label>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        Sync Calculated Attendance Marks
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Current Marks Sheet ({{ active_subject.code }})</h2>
+                {% if student_mark_rows %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    {% for comp in components %}
+                                        <th>{{ comp.name }}<br><span class="text-muted fw-normal">/{{ comp.max_marks }}</span></th>
+                                    {% endfor %}
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in student_mark_rows %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ row.student.full_name }}</div>
+                                        <div class="text-muted"><code>{{ row.student.username }}</code></div>
+                                    </td>
+                                    {% for comp_item in row.breakdown.components %}
+                                        <td>
+                                            {% if comp_item.has_entry %}
+                                                <span class="fw-semibold">{{ comp_item.marks_obtained }}</span>
+                                                {% if not comp_item.is_published %}
+                                                    <span class="badge bg-warning-subtle text-warning">Draft</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                    <td><strong>{{ row.breakdown.earned_total }}</strong> / {{ row.breakdown.max_total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No students enrolled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

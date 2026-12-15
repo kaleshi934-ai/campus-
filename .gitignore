@@ -1,0 +1,20 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets & Environment Variables
+.env
+*.secret_key
+.secret_key
+
+# Local SQLite Databases & Backups
+*.db
+*.db-shm
+*.db-wal
+database/backups/
+
+# User-uploaded files
+uploads/*
+!uploads/.gitkeep

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Review Correction Requests — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Review Student Correction Requests</h1>
+        <p class="text-muted mb-0">Approve, reject, or request clarification for subjects you teach. Every decision is logged.</p>
+    </div>
+    <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+{% if requests_list %}
+    {% for r in requests_list %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <h2 class="h6 mb-1">
+                        #{{ r.id }} · <code>{{ r.subject_code }}</code> {{ r.subject_name }}
+                        {% if r.component_name %} · <span class="text-muted">{{ r.component_name }}</span>{% endif %}
+                    </h2>
+                    <div class="small text-muted">
+                        Student: <strong>{{ r.student_name }}</strong> (<code>{{ r.student_username }}</code>) ·
+                        Type: {{ r.record_type|capitalize }} ·
+                        Shown: <strong>{{ r.current_reported_value }}</strong> &rarr; Requested: <strong>{{ r.requested_value }}</strong>
+                    </div>
+                </div>
+                <div>
+                    {% if r.status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif r.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% elif r.status == 'clarification_requested' %}
+                        <span class="badge bg-warning text-dark">Clarification Requested</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Pending Review</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p class="small mb-3"><strong>Student Reason:</strong> {{ r.reason }}</p>
+
+            <form method="post" class="row g-2 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="request_id" value="{{ r.id }}">
+                <div class="col-md-6">
+                    <input type="text" name="faculty_remarks" class="form-control form-control-sm"
+                           value="{{ r.faculty_remarks }}" placeholder="Faculty remarks / clarification note">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select form-select-sm" required>
+                        <option value="approved" {{ 'selected' if r.status == 'approved' }}>Approve</option>
+                        <option value="clarification_requested" {{ 'selected' if r.status == 'clarification_requested' }}>Request Clarification</option>
+                        <option value="rejected" {{ 'selected' if r.status == 'rejected' }}>Reject</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info">No correction requests found for your assigned subjects.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Login — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3 text-primary">Sign In to KTU Academic360</h1>
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                </form>
+                <div class="text-center mt-3 small">
+                    New student? <a href="{{ url_for('auth.register') }}">Register a student account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Sample Demo Accounts</h2>
+                <p class="text-muted small">
+                    Use these non-sensitive demo accounts to test each role during development:
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Role</th>
+                                <th>Username</th>
+                                <th>Password</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Student</td>
+                                <td><code>KTU24CS001</code></td>
+                                <td><code>Student@123</code></td>
+                            </tr>
+                            <tr>
+                                <td>Student</td>
+                                <td><code>KTU24CS002</code></td>
+                                <td><code>Student@123</code></td>
+                            </tr>
+                            <tr>
+                                <td>Faculty (Advisor)</td>
+                                <td><code>faculty1</code></td>
+                                <td><code>Faculty@123</code></td>
+                            </tr>
+                            <tr>
+                                <td>Course Faculty</td>
+                                <td><code>faculty2</code></td>
+                                <td><code>Faculty@123</code></td>
+                            </tr>
+                            <tr>
+                                <td>Admin</td>
+                                <td><code>admin1</code></td>
+                                <td><code>Admin@123</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

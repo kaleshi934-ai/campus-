@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Student Register — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-2 text-primary">Student Registration</h1>
+                <p class="text-muted small mb-4">
+                    Create a student account linked to your admission batch and applicable scheme.
+                    Faculty and admin accounts are created by an administrator.
+                </p>
+
+                <form method="post" action="{{ url_for('auth.register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   placeholder="e.g. KTU24CS010" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="register_number" class="form-label">Register Number</label>
+                            <input type="text" class="form-control" id="register_number" name="register_number"
+                                   placeholder="e.g. KTU24CS010" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label for="batch_id" class="form-label">Admission Batch &amp; Branch</label>
+                            <select class="form-select" id="batch_id" name="batch_id" required>
+                                <option value="">Choose batch...</option>
+                                {% for batch in batches %}
+                                    <option value="{{ batch.id }}">
+                                        {{ batch.name }} — {{ batch.branch }} ({{ batch.scheme_name }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="semester" class="form-label">Semester</label>
+                            <input type="number" class="form-control" id="semester" name="semester"
+                                   min="1" max="8" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Password (8+ chars)</label>
+                            <input type="password" class="form-control" id="password" name="password" minlength="8" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4">Create Student Account</button>
+                </form>
+
+                <div class="text-center mt-3 small">
+                    Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

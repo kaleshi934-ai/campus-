@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Student Dashboard</h1>
+        <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a href="{{ url_for('academic.student_attendance') }}" class="btn btn-outline-primary btn-sm">Attendance</a>
+        <a href="{{ url_for('academic.student_marks') }}" class="btn btn-outline-primary btn-sm">Internal Marks</a>
+        <a href="{{ url_for('workflows.student_corrections') }}" class="btn btn-outline-warning btn-sm">Correction Requests</a>
+        <a href="{{ url_for('workflows.student_activities') }}" class="btn btn-primary btn-sm">Activity Points &amp; Certificates</a>
+    </div>
+</div>
+
+{% if profile %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 text-primary mb-0">Academic Profile</h2>
+            <a href="{{ url_for('academic.student_profile') }}" class="small text-decoration-none">Full Profile &rarr;</a>
+        </div>
+        <div class="row g-3 small">
+            <div class="col-md-3">
+                <div class="text-muted">Register Number</div>
+                <div class="fw-semibold">{{ profile.register_number }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Batch &amp; Semester</div>
+                <div class="fw-semibold">{{ profile.batch_name }} (Sem {{ profile.current_semester }})</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Branch &amp; Scheme</div>
+                <div class="fw-semibold">{{ profile.branch }} · <code>{{ profile.scheme_code }}</code></div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted">Faculty Advisor</div>
+                <div class="fw-semibold">{{ profile.advisor_name or 'Not assigned yet' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Enrolled Subjects</div>
+                <div class="display-6 fw-bold text-primary">{{ subjects|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Open Correction Requests</div>
+                <div class="display-6 fw-bold text-warning">{{ pending_corrections }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Approved Activity Points</div>
+                <div class="display-6 fw-bold text-success">
+                    {{ activity_summary.approved_pts|int }}
+                    <span class="fs-6 text-muted fw-normal">
+                        / {{ profile.required_activity_points if profile else 100 }}
+                    </span>
+                </div>
+                <div class="small text-muted">Pending verification: {{ activity_summary.pending_pts|int }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">My Enrolled Subjects Overview</h2>
+        {% if subject_cards %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Subject Name</th>
+                            <th>Faculty</th>
+                            <th>Attendance</th>
+                            <th>Published Internal Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in subject_cards %}
+                        <tr>
+                            <td><code>{{ item.subject.code }}</code></td>
+                            <td>{{ item.subject.name }}</td>
+                            <td>{{ item.subject.faculty_name or 'TBA' }}</td>
+                            <td>
+                                {% if item.attendance.percentage is none %}
+                                    <span class="text-muted small">No classes recorded</span>
+                                {% else %}
+                                    <span class="fw-semibold {{ 'text-success' if item.attendance.meets_minimum else 'text-danger' }}">
+                                        {{ item.attendance.percentage }}%
+                                    </span>
+                                    <span class="text-muted small">({{ item.attendance.hours_attended }}/{{ item.attendance.hours_conducted }} hrs)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-semibold">{{ item.marks.earned_total }}</span>
+                                <span class="text-muted small">/ {{ item.marks.max_total }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No subjects are enrolled for your account yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

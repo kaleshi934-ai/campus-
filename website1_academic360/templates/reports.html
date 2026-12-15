@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Progress Reports — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Academic Progress Reports</h1>
+        <p class="text-muted mb-0">Summary of recorded attendance, published marks, activity points, and audit history.</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">Print Report</button>
+</div>
+
+{% if mode == 'student' %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 text-primary mb-2">{{ current_user.full_name }} ({{ profile.register_number if profile else current_user.username }})</h2>
+            <p class="small text-muted mb-3">
+                Batch: {{ profile.batch_name if profile else 'N/A' }} ·
+                Scheme: <code>{{ profile.scheme_code if profile else 'N/A' }}</code> ·
+                Approved Activity Points: <strong>{{ act_pts|int }} / {{ profile.required_activity_points if profile else 100 }}</strong>
+            </p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Subject</th>
+                            <th>Attendance</th>
+                            <th>Attendance Marks</th>
+                            <th>Published Internal Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td><code>{{ r.subject.code }}</code></td>
+                            <td>{{ r.subject.name }}</td>
+                            <td>
+                                {% if r.att.percentage is none %}
+                                    No classes recorded
+                                {% else %}
+                                    {{ r.att.percentage }}% ({{ r.att.hours_attended }}/{{ r.att.hours_conducted }} hrs)
+                                {% endif %}
+                            </td>
+                            <td>{{ r.att.attendance_marks }}</td>
+                            <td>{{ r.mks.earned_total }} / {{ r.mks.max_total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% elif mode == 'faculty' %}
+    {% for block in faculty_rows %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 text-primary mb-3"><code>{{ block.subject.code }}</code> — {{ block.subject.name }}</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Student</th><th>Attendance %</th><th>Total Marks (Incl. Drafts)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for st in block.students %}
+                        <tr>
+                            <td>{{ st.student.full_name }} (<code>{{ st.student.username }}</code>)</td>
+                            <td>{{ (st.att.percentage|string + '%') if st.att.percentage is not none else 'No classes' }}</td>
+                            <td>{{ st.mks.earned_total }} / {{ st.mks.max_total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h2 class="h6 mb-3">My Recent Audit Actions</h2>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Time</th><th>Entity</th><th>Action</th><th>New Value</th><th>Reason</th></tr></thead>
+                    <tbody>
+                        {% for a in audit_rows %}
+                        <tr><td>{{ a.created_at }}</td><td>{{ a.entity_type }}</td><td>{{ a.action }}</td><td>{{ a.new_value }}</td><td>{{ a.reason }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 text-primary mb-3">Subject Enrollment Overview</h2>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Code</th><th>Subject</th><th>Faculty</th><th>Enrolled Students</th></tr></thead>
+                    <tbody>
+                        {% for s in subject_stats %}
+                        <tr><td><code>{{ s.code }}</code></td><td>{{ s.name }}</td><td>{{ s.faculty_name or 'TBA' }}</td><td>{{ s.enrolled_count }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Complete System Audit History</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Time</th><th>Actor</th><th>Entity</th><th>Action</th><th>Old Value</th><th>New Value</th><th>Reason</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in audit_rows %}
+                        <tr>
+                            <td>{{ a.created_at }}</td>
+                            <td>{{ a.actor_name }} (<code>{{ a.actor_username }}</code>)</td>
+                            <td>{{ a.entity_type }} #{{ a.entity_id }}</td>
+                            <td>{{ a.action }}</td>
+                            <td>{{ a.old_value }}</td>
+                            <td>{{ a.new_value }}</td>
+                            <td>{{ a.reason }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">My Academic Profile</h1>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="text-muted small">Full Name</div>
+                <div class="fw-semibold">{{ current_user.full_name }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Username</div>
+                <div class="fw-semibold"><code>{{ current_user.username }}</code></div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Email</div>
+                <div class="fw-semibold">{{ current_user.email }}</div>
+            </div>
+            {% if profile %}
+                <div class="col-md-4">
+                    <div class="text-muted small">Register Number</div>
+                    <div class="fw-semibold">{{ profile.register_number }}</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Admission Batch &amp; Branch</div>
+                    <div class="fw-semibold">{{ profile.batch_name }} — {{ profile.branch }}</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Current Semester</div>
+                    <div class="fw-semibold">Semester {{ profile.current_semester }}</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Applicable Regulation / Scheme</div>
+                    <div class="fw-semibold">{{ profile.scheme_name }} (<code>{{ profile.scheme_code }}</code>)</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Scheme Thresholds (Configured)</div>
+                    <div class="fw-semibold">
+                        Min Attendance: {{ profile.min_attendance_percent }}% · Activity Goal: {{ profile.required_activity_points }} pts
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Faculty Advisor</div>
+                    <div class="fw-semibold">
+                        {{ profile.advisor_name or 'Not assigned' }}
+                        {% if profile.advisor_email %}
+                            <span class="text-muted small">({{ profile.advisor_email }})</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Enrolled Subjects ({{ subjects|length }})</h2>
+        {% if subjects %}
+            <ul class="list-group list-group-flush">
+                {% for sub in subjects %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <code>{{ sub.code }}</code> — <strong>{{ sub.name }}</strong>
+                        <div class="text-muted small">Faculty: {{ sub.faculty_name or 'TBA' }}</div>
+                    </div>
+                    <span class="badge bg-light text-dark border">Sem {{ sub.semester }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">No subjects enrolled yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if available_subjects %}
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="h5 text-primary mb-0">Available Subjects Under Your Scheme</h2>
+            <form method="post" action="{{ url_for('workflows.student_enroll') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="enroll_all">
+                <button type="submit" class="btn btn-primary btn-sm">Enroll in All Available Subjects</button>
+            </form>
+        </div>
+        <form method="post" action="{{ url_for('workflows.student_enroll') }}" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="enroll_one">
+            <div class="col-md-9">
+                <select name="subject_id" class="form-select form-select-sm" required>
+                    {% for sub in available_subjects %}
+                        <option value="{{ sub.id }}">{{ sub.code }} — {{ sub.name }} (Sem {{ sub.semester }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100">Enroll Selected</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

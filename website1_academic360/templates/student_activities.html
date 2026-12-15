@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Points & Certificates — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Activity Points &amp; Certificate Evidence</h1>
+        <p class="text-muted mb-0">
+            Upload certificates for extracurricular/technical activities. Points count only after verification by your Faculty Advisor.
+        </p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Approved Points</div>
+            <div class="h2 fw-bold text-success mb-0">{{ approved_pts }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Pending Verification</div>
+            <div class="h2 fw-bold text-warning mb-0">{{ pending_pts }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Rejected Points</div>
+            <div class="h2 fw-bold text-danger mb-0">{{ rejected_pts }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Remaining Needed (of {{ required_points }})</div>
+            <div class="h2 fw-bold text-primary mb-0">{{ remaining_pts }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 text-primary mb-3">Upload Certificate &amp; Claim Points</h2>
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label small">Activity Group (Configurable)</label>
+                        <select id="category_id" name="category_id" class="form-select form-select-sm" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.group_code }} — {{ cat.group_name }} (Max {{ cat.max_group_points }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="title" class="form-label small">Activity / Event Title</label>
+                        <input type="text" id="title" name="title" class="form-control form-control-sm"
+                               placeholder="e.g. IEEE Hackathon Winner" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="activity_date" class="form-label small">Activity Date</label>
+                            <input type="date" id="activity_date" name="activity_date" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="claimed_points" class="form-label small">Claimed Points</label>
+                            <input type="number" step="0.5" min="1" id="claimed_points" name="claimed_points"
+                                   class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="certificate" class="form-label small">Certificate File (PDF, PNG, JPG · Max 5 MB)</label>
+                        <input type="file" id="certificate" name="certificate" accept=".pdf,.png,.jpg,.jpeg"
+                               class="form-control form-control-sm" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit for Advisor Verification</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Points by Activity Group</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Group</th><th>Approved</th><th>Pending</th><th>Group Cap</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for grp in group_totals %}
+                            <tr>
+                                <td><code>{{ grp.code }}</code> — {{ grp.name }}</td>
+                                <td class="text-success fw-semibold">{{ grp.approved }}</td>
+                                <td class="text-warning">{{ grp.pending }}</td>
+                                <td>{{ grp.max }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">My Activity Submissions</h2>
+                {% if submissions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Activity</th>
+                                    <th>Group</th>
+                                    <th>Points</th>
+                                    <th>Certificate</th>
+                                    <th>Status &amp; Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sub in submissions %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ sub.title }}</div>
+                                        <div class="text-muted">{{ sub.activity_date }}</div>
+                                    </td>
+                                    <td><code>{{ sub.group_code }}</code></td>
+                                    <td>
+                                        Claimed: {{ sub.claimed_points }}
+                                        {% if sub.status == 'approved' %}
+                                            <br><strong class="text-success">Approved: {{ sub.approved_points }}</strong>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('workflows.download_evidence', submission_id=sub.id) }}"
+                                           class="btn btn-outline-secondary btn-sm">Download</a>
+                                    </td>
+                                    <td>
+                                        {% if sub.status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elif sub.status == 'rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pending Advisor</span>
+                                        {% endif %}
+                                        {% if sub.advisor_remarks %}
+                                            <div class="text-muted mt-1">{{ sub.advisor_remarks }}</div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No activity certificates uploaded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

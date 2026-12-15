@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Internal Marks — KTU Academic360{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Internal Marks by Subject</h1>
+        <p class="text-muted mb-0">
+            Only marks published by your course faculty are shown below. Unpublished drafts appear as "Pending publication".
+        </p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+{% if not subject_marks %}
+    <div class="alert alert-info">You are not enrolled in any subjects yet.</div>
+{% endif %}
+
+{% for item in subject_marks %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h5 mb-1"><code>{{ item.subject.code }}</code> — {{ item.subject.name }}</h2>
+                <div class="text-muted small">Faculty: {{ item.subject.faculty_name or 'TBA' }}</div>
+            </div>
+            <div class="text-md-end">
+                <span class="badge bg-primary fs-6">
+                    Published Total: {{ item.breakdown.earned_total }} / {{ item.breakdown.max_total }}
+                </span>
+            </div>
+        </div>
+
+        {% if item.breakdown.components %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Assessment Component</th>
+                            <th>Marks Earned</th>
+                            <th>Max Marks</th>
+                            <th>Weightage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in item.breakdown.components %}
+                        <tr>
+                            <td>
+                                {{ comp.name }}
+                                {% if comp.is_attendance_component %}
+                                    <span class="badge bg-info-subtle text-info">Attendance</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if comp.is_published %}
+                                    <strong>{{ comp.marks_obtained }}</strong>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ comp.max_marks }}</td>
+                            <td>{{ comp.weightage }}</td>
+                            <td>
+                                {% if comp.is_published %}
+                                    <span class="badge bg-success-subtle text-success">Published</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Pending publication</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No assessment components configured for this subject yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
