@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.code }} Syllabus — SyllabusSync{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1"><code>{{ subject.code }}</code> — {{ subject.name }}</h1>
+        <p class="text-muted mb-0">
+            Teacher: {{ subject.teacher_name or 'TBA' }} ·
+            Syllabus Version: <strong>{{ progress.version.version_label if progress.version else 'None' }}</strong>
+        </p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Teacher Confirmed Coverage</div><div class="h3 fw-bold text-success mb-0">{{ progress.completion_percent }}%</div><div class="small text-muted">{{ progress.completed_topics }} of {{ progress.total_topics }} topics</div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">My Personal Revision</div><div class="h3 fw-bold text-primary mb-0">{{ progress.student_revision_percent }}%</div><div class="small text-muted">{{ progress.student_revised_count }} of {{ progress.total_topics }} topics revised by me</div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Pending Teacher Confirmation</div><div class="h3 fw-bold text-warning mb-0">{{ progress.pending_topics }}</div><div class="small text-muted">Topics not yet marked completed</div></div></div>
+</div>
+
+{% for mod_block in progress.modules %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Module {{ mod_block.module.module_number }}: {{ mod_block.module.title }}</strong>
+        <span class="badge bg-light text-dark border">
+            {{ mod_block.completed }} / {{ mod_block.total }} confirmed ({{ mod_block.completion_percent }}%)
+        </span>
+    </div>
+    <div class="card-body">
+        {% if mod_block.topics %}
+            {% for item in mod_block.topics %}
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h3 class="h6 mb-1">{{ item.topic.topic_order }}. {{ item.topic.title }}</h3>
+                        {% if item.topic.subtopics %}<div class="small text-muted">{{ item.topic.subtopics }}</div>{% endif %}
+                        {% if item.topic.teaching_date %}<div class="small text-muted">Teaching date: {{ item.topic.teaching_date }}</div>{% endif %}
+                        {% if item.topic.remarks %}<div class="small text-muted">Teacher note: {{ item.topic.remarks }}</div>{% endif %}
+                    </div>
+                    <div>
+                        {% if item.topic.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif item.topic.status == 'in_progress' %}
+                            <span class="badge bg-info text-dark">In Progress</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Pending (Not Yet Confirmed)</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-2 small">
+                    <strong>Notes / Resources:</strong>
+                    {% if item.notes %}
+                        {% for n in item.notes %}
+                            <a href="{{ url_for('syllabus.download_note', note_id=n.id) }}" class="btn btn-outline-primary btn-sm py-0 ms-1">
+                                {{ n.title }} ({{ n.file_ext }})
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-muted">No notes uploaded yet</span>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{{ url_for('syllabus.student_update_revision', subject_id=subject.id) }}" class="row g-2 align-items-center bg-light p-2 rounded">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="topic_id" value="{{ item.topic.id }}">
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_revised" value="1"
+                                   id="rev{{ item.topic.id }}" {{ 'checked' if item.is_revised }}>
+                            <label class="form-check-label small fw-semibold" for="rev{{ item.topic.id }}">
+                                Revised by me
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" name="personal_note" value="{{ item.personal_note }}"
+                               class="form-control form-control-sm" placeholder="My personal revision note (private to me)">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-success btn-sm w-100">Save</button>
+                    </div>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted small mb-0">No topics listed in this module yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login — SyllabusSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3" style="color: #6d28d9;">Sign In to SyllabusSync</h1>
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" style="background-color: #6d28d9; border-color: #6d28d9;">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Sample Demo Accounts</h2>
+                <p class="text-muted small">Use these non-sensitive demo accounts to test SyllabusSync:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light"><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
+                        <tbody>
+                            <tr><td>Academic Admin / HOD</td><td><code>hod_admin</code></td><td><code>Admin@123</code></td></tr>
+                            <tr><td>Teacher (OS)</td><td><code>syl_teacher1</code></td><td><code>Teacher@123</code></td></tr>
+                            <tr><td>Teacher (DBMS)</td><td><code>syl_teacher2</code></td><td><code>Teacher@123</code></td></tr>
+                            <tr><td>Student</td><td><code>syl_student1</code></td><td><code>Student@123</code></td></tr>
+                            <tr><td>Student</td><td><code>syl_student2</code></td><td><code>Student@123</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

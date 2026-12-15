@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — SyllabusSync{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">Student Syllabus Dashboard</h1>
+    <p class="text-muted mb-0">
+        Welcome, {{ current_user.full_name }}. Teacher-confirmed syllabus coverage and your personal revision progress are tracked separately.
+    </p>
+</div>
+
+<div class="row g-4">
+    {% for item in cards %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="badge bg-secondary-subtle text-secondary mb-1"><code>{{ item.subject.code }}</code> · Sem {{ item.subject.semester }}</span>
+                        <h2 class="h5 mb-0">{{ item.subject.name }}</h2>
+                        <div class="small text-muted">Faculty: {{ item.subject.teacher_name or 'TBA' }}</div>
+                    </div>
+                    {% if item.progress.version %}
+                        <span class="badge bg-light text-dark border">{{ item.progress.version.version_label }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-2 mt-3 small">
+                    <div class="d-flex justify-content-between">
+                        <span>Teacher Confirmed Coverage</span>
+                        <strong>{{ item.progress.completed_topics }} / {{ item.progress.total_topics }} ({{ item.progress.completion_percent }}%)</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: {{ item.progress.completion_percent }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3 small">
+                    <div class="d-flex justify-content-between">
+                        <span>My Personal Revision</span>
+                        <strong>{{ item.progress.student_revised_count }} / {{ item.progress.total_topics }} ({{ item.progress.student_revision_percent }}%)</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: {{ item.progress.student_revision_percent }}%;"></div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('syllabus.student_subject_view', subject_id=item.subject.id) }}" class="btn btn-primary btn-sm"
+                   style="background-color: #6d28d9; border-color: #6d28d9;">
+                    Open Syllabus, Notes &amp; Checklist
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        <div class="col-12"><div class="alert alert-info">You are not enrolled in any subjects yet.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Admin / HOD Dashboard — SyllabusSync{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Academic Admin / HOD Dashboard</h1>
+        <p class="text-muted mb-0">Oversee official syllabus structures, versions, notes coverage, and teacher progress.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_manage') }}" class="btn btn-primary btn-sm" style="background-color: #6d28d9; border-color: #6d28d9;">Manage Syllabus</a>
+        <a href="{{ url_for('syllabus.coverage_reports') }}" class="btn btn-outline-primary btn-sm">Progress &amp; Gap Reports</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="text-muted small">Subjects</div><div class="h2 fw-bold text-primary mb-0">{{ counts.subjects }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="text-muted small">Teachers</div><div class="h2 fw-bold text-success mb-0">{{ counts.teachers }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="text-muted small">Students</div><div class="h2 fw-bold text-dark mb-0">{{ counts.students }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="text-muted small">Uploaded Notes</div><div class="h2 fw-bold text-info mb-0">{{ counts.notes }}</div></div></div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Subject &amp; Teacher Progress Overview</h2>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr><th>Code</th><th>Subject</th><th>Teacher</th><th>Version</th><th>Coverage</th><th>Pending Topics</th><th>Topics Without Notes</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in subject_progress %}
+                    <tr>
+                        <td><code>{{ item.subject.code }}</code></td>
+                        <td>{{ item.subject.name }}</td>
+                        <td>{{ item.subject.teacher_name or 'TBA' }}</td>
+                        <td>{{ item.progress.version.version_label if item.progress.version else '—' }}</td>
+                        <td><strong>{{ item.progress.completion_percent }}%</strong> ({{ item.progress.completed_topics }}/{{ item.progress.total_topics }})</td>
+                        <td>{{ item.progress.pending_topics }}</td>
+                        <td>{{ item.progress.topics_without_notes }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

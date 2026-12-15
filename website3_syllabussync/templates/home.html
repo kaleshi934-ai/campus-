@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Home — SyllabusSync{% endblock %}
+
+{% block content %}
+<section class="hero-card p-4 p-md-5 mb-4 shadow-sm">
+    <span class="badge bg-light text-dark mb-2">Website 3 — Standalone Mode (Port 5003)</span>
+    <h1 class="display-6 fw-bold mb-3">Welcome to SyllabusSync</h1>
+    <p class="lead mb-4">
+        Organise the official syllabus as Subject &rarr; Module &rarr; Topic. Teachers confirm topic coverage
+        and attach topic-specific lecture notes, while students track confirmed teaching progress and manage
+        their own separate revision checklist.
+    </p>
+    <div>
+        {% if current_user %}
+            <a href="{{ dashboard_url }}" class="btn btn-light fw-semibold">Go to My Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-light fw-semibold">Sign In</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card role-card h-100 bg-white p-3">
+            <div class="card-body">
+                <h2 class="h5 card-title" style="color: #6d28d9;">Students</h2>
+                <p class="card-text text-muted small mb-0">
+                    View teacher-confirmed topic coverage, download topic-specific lecture notes,
+                    and manage your own separate personal revision checklist.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card role-card h-100 bg-white p-3">
+            <div class="card-body">
+                <h2 class="h5 card-title" style="color: #6d28d9;">Teachers</h2>
+                <p class="card-text text-muted small mb-0">
+                    Update topic status (Pending, In Progress, Completed) with teaching dates and remarks,
+                    upload PDF/PPT notes per topic, and view topics missing notes.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card role-card h-100 bg-white p-3">
+            <div class="card-body">
+                <h2 class="h5 card-title" style="color: #6d28d9;">Academic Admin / HOD</h2>
+                <p class="card-text text-muted small mb-0">
+                    Maintain official syllabus versions, modules, topics, teacher assignments, student enrollments,
+                    and institution-wide coverage progress reports.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

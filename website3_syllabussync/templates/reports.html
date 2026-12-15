@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Coverage & Gap Reports — SyllabusSync{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Syllabus Coverage &amp; Topics-Without-Notes Reports</h1>
+        <p class="text-muted mb-0">Identifies pending topics ("Not Yet Confirmed") and topics missing lecture notes.</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">Print Report</button>
+</div>
+
+{% for row in report_rows %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0"><code>{{ row.subject.code }}</code> — {{ row.subject.name }}</h2>
+            <span class="badge bg-success fs-6">{{ row.progress.completion_percent }}% Confirmed</span>
+        </div>
+        <div class="row g-3 mt-2 small">
+            <div class="col-md-6">
+                <div class="fw-semibold text-warning mb-1">Pending / Not Yet Confirmed Topics ({{ row.pending_list|length }})</div>
+                {% if row.pending_list %}
+                    <ul class="mb-0">{% for p in row.pending_list %}<li>{{ p }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p class="text-success mb-0">All topics marked completed.</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <div class="fw-semibold text-danger mb-1">Topics Without Notes ({{ row.missing_notes_list|length }})</div>
+                {% if row.missing_notes_list %}
+                    <ul class="mb-0">{% for m in row.missing_notes_list %}<li>{{ m }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p class="text-success mb-0">Every topic has notes attached.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Syllabus Versions History</h2>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light"><tr><th>Subject</th><th>Version</th><th>Active</th><th>Summary</th><th>Created By</th><th>Time</th></tr></thead>
+                <tbody>
+                    {% for v in versions %}
+                    <tr>
+                        <td><code>{{ v.subject_code }}</code></td>
+                        <td>{{ v.version_label }}</td>
+                        <td>{{ 'Yes' if v.is_active else 'No' }}</td>
+                        <td>{{ v.change_summary }}</td>
+                        <td>{{ v.creator_name }}</td>
+                        <td>{{ v.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
