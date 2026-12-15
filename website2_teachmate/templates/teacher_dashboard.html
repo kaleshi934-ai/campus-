@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Teacher Dashboard</h1>
+        <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('sub.teacher_attendance') }}" class="btn btn-success btn-sm">Submit Attendance / Absence</a>
+        <a href="{{ url_for('sub.teacher_vacancies') }}" class="btn btn-outline-success btn-sm">Vacant Periods &amp; Volunteer</a>
+        <a href="{{ url_for('teacher_timetable') }}" class="btn btn-outline-secondary btn-sm">Timetable</a>
+        <a href="{{ url_for('sub.teacher_workload') }}" class="btn btn-outline-secondary btn-sm">Workload Report</a>
+    </div>
+</div>
+
+{% if profile %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3" style="color: #0f766e;">Teacher Profile &amp; Subject Competencies</h2>
+        <div class="row g-3 small mb-3">
+            <div class="col-md-4">
+                <div class="text-muted">Employee Code</div>
+                <div class="fw-semibold"><code>{{ profile.employee_code }}</code></div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted">Department</div>
+                <div class="fw-semibold">{{ profile.department }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted">Availability Note</div>
+                <div class="fw-semibold">{{ profile.availability_note }}</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for comp in competencies %}
+                <span class="badge {{ 'bg-success' if comp.expertise_level == 'primary' else 'bg-secondary' }}">
+                    {{ comp.name }} ({{ comp.expertise_level }})
+                </span>
+            {% else %}
+                <span class="text-muted small">No subject competencies assigned yet.</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Scheduled Weekly Periods</div>
+                <div class="display-6 fw-bold text-success">{{ weekly_periods }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Open Vacant Periods</div>
+                <div class="display-6 fw-bold text-warning">{{ open_vacancies }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Approved Substitutions</div>
+                <div class="display-6 fw-bold text-primary">{{ my_substitutions }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}School Admin Dashboard — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">School Administrator Dashboard</h1>
+        <p class="text-muted mb-0">Manage teachers, subject competencies, timetables, and school workload fairness rules.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('sub.admin_allocations') }}" class="btn btn-success btn-sm">Review Absences &amp; Approve Substitutes</a>
+        <a href="{{ url_for('admin_teachers') }}" class="btn btn-outline-success btn-sm">Teachers &amp; Subjects</a>
+        <a href="{{ url_for('admin_timetable') }}" class="btn btn-outline-success btn-sm">Timetable &amp; Rules</a>
+        <a href="{{ url_for('sub.admin_reports') }}" class="btn btn-outline-secondary btn-sm">Workload Reports</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Teachers</div>
+            <div class="h2 fw-bold text-success mb-0">{{ counts.teachers }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Subjects</div>
+            <div class="h2 fw-bold text-success mb-0">{{ counts.subjects }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Classes</div>
+            <div class="h2 fw-bold text-primary mb-0">{{ counts.classes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Timetable Slots</div>
+            <div class="h2 fw-bold text-dark mb-0">{{ counts.timetable_slots }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small">Open Vacancies</div>
+            <div class="h2 fw-bold text-warning mb-0">{{ counts.open_vacancies }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Recent Audit Trail</h2>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr><th>Time</th><th>Actor</th><th>Entity</th><th>Action</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log.created_at }}</td>
+                        <td><code>{{ log.actor_name }}</code></td>
+                        <td>{{ log.entity_type }}</td>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.new_value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

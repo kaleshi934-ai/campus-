@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Teachers & Subjects — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Manage Teachers, Subjects &amp; Eligibility</h1>
+        <p class="text-muted mb-0">Availability alone is not enough — assign subject competencies for fair substitute matching.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">1. Add Teacher</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_teacher">
+                    <div class="col-md-4"><input type="text" name="username" class="form-control form-control-sm" placeholder="Username" required></div>
+                    <div class="col-md-4"><input type="text" name="employee_code" class="form-control form-control-sm" placeholder="Emp Code" required></div>
+                    <div class="col-md-4"><input type="text" name="department" class="form-control form-control-sm" placeholder="Department" required></div>
+                    <div class="col-md-6"><input type="text" name="full_name" class="form-control form-control-sm" placeholder="Full Name" required></div>
+                    <div class="col-md-6"><input type="email" name="email" class="form-control form-control-sm" placeholder="Email" required></div>
+                    <div class="col-md-8"><input type="password" name="password" minlength="8" class="form-control form-control-sm" placeholder="Password (8+ chars)" required></div>
+                    <div class="col-md-4"><button type="submit" class="btn btn-success btn-sm w-100">Add Teacher</button></div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light"><tr><th>Emp</th><th>Name</th><th>Department</th></tr></thead>
+                        <tbody>
+                            {% for t in teachers %}
+                            <tr><td><code>{{ t.employee_code }}</code></td><td>{{ t.full_name }}</td><td>{{ t.department }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">2. School Subjects</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_subject">
+                    <div class="col-md-3"><input type="text" name="code" class="form-control form-control-sm" placeholder="Code (HIST)" required></div>
+                    <div class="col-md-6"><input type="text" name="name" class="form-control form-control-sm" placeholder="Subject Name" required></div>
+                    <div class="col-md-3"><button type="submit" class="btn btn-success btn-sm w-100">Add Subject</button></div>
+                </form>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for s in subjects %}
+                        <span class="badge bg-light text-dark border"><code>{{ s.code }}</code> {{ s.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">3. Teacher Subject Eligibility</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_competency">
+                    <div class="col-md-4">
+                        <select name="teacher_id" class="form-select form-select-sm" required>
+                            {% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="subject_id" class="form-select form-select-sm" required>
+                            {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="expertise_level" class="form-select form-select-sm">
+                            <option value="primary">Primary</option>
+                            <option value="secondary">Secondary</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-success btn-sm w-100">Assign</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light"><tr><th>Teacher</th><th>Subject</th><th>Level</th></tr></thead>
+                        <tbody>
+                            {% for c in competencies %}
+                            <tr><td>{{ c.teacher_name }}</td><td><code>{{ c.subject_code }}</code> {{ c.subject_name }}</td><td>{{ c.expertise_level }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

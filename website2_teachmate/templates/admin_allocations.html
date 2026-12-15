@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Absences & Substitute Allocations — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Review Absences &amp; Approve Substitutes</h1>
+        <p class="text-muted mb-0">Transparent rule-based candidate rankings. Teachers cannot be double-booked in the same period.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<h2 class="h5 mb-3" style="color: #0f766e;">Open Vacant Periods ({{ open_evaluations|length }})</h2>
+
+{% if open_evaluations %}
+    {% for ev in open_evaluations %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="h6 mb-1">
+                        Vacancy #{{ ev.vacancy.id }} · {{ ev.vacancy.vacancy_date }} ({{ day_names[ev.vacancy.day_of_week] }}) ·
+                        Period {{ ev.vacancy.period_number }} · <strong>{{ ev.vacancy.class_name }}</strong>
+                    </h3>
+                    <div class="small text-muted">
+                        Subject: <code>{{ ev.vacancy.subject_code }}</code> {{ ev.vacancy.subject_name }} ·
+                        Absent: {{ ev.vacancy.absent_teacher_name }}
+                    </div>
+                </div>
+                <span class="badge bg-warning text-dark">Needs Substitute</span>
+            </div>
+
+            {% if ev.eligible %}
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rank / Candidate</th>
+                                <th>Score &amp; Fairness Breakdown</th>
+                                <th>Volunteer</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in ev.eligible %}
+                            <tr>
+                                <td>
+                                    <strong>#{{ loop.index }} {{ c.teacher.full_name }}</strong>
+                                    <div class="text-muted">{{ c.expertise_level }} match · {{ c.periods_today }} today · {{ c.weekly_subs }} wk subs</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success">{{ c.score }} pts</span>
+                                    <div class="text-muted">{{ c.explanation }}</div>
+                                </td>
+                                <td>
+                                    {% if c.volunteered %}
+                                        <span class="badge bg-info text-dark">Volunteered</span>
+                                        {% if c.volunteer_note %}<div class="text-muted">{{ c.volunteer_note }}</div>{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="vacancy_id" value="{{ ev.vacancy.id }}">
+                                        <input type="hidden" name="teacher_id" value="{{ c.teacher.id }}">
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-warning small">No candidates meet all standard eligibility &amp; workload rules for this slot.</div>
+            {% endif %}
+
+            {% if rules.allow_admin_override and ev.ineligible %}
+                {% set free_for_override = ev.ineligible | rejectattr('has_conflict') | list %}
+                {% if free_for_override %}
+                <details>
+                    <summary class="small text-secondary" style="cursor: pointer;">
+                        Admin Override (Non-eligible free teachers — requires reason)
+                    </summary>
+                    <form method="post" class="row g-2 mt-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="vacancy_id" value="{{ ev.vacancy.id }}">
+                        <input type="hidden" name="is_override" value="1">
+                        <div class="col-md-4">
+                            <select name="teacher_id" class="form-select form-select-sm" required>
+                                {% for c in free_for_override %}
+                                    <option value="{{ c.teacher.id }}">{{ c.teacher.full_name }} ({{ c.reasons|join(', ') }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="override_reason" class="form-control form-control-sm"
+                                   placeholder="Mandatory override reason (min 5 chars)" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-outline-warning btn-sm w-100">Override &amp; Assign</button>
+                        </div>
+                    </form>
+                </details>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-success mb-4">All open vacant periods are covered!</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Recent Reported Absences</h2>
+                {% if absences %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 small">
+                            <thead class="table-light"><tr><th>Date</th><th>Teacher</th><th>Type</th></tr></thead>
+                            <tbody>
+                                {% for ab in absences %}
+                                <tr><td>{{ ab.attendance_date }}</td><td>{{ ab.teacher_name }}</td><td>{{ ab.status }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No absences reported yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Recent Approved Substitute Assignments</h2>
+                {% if recent_assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 small">
+                            <thead class="table-light"><tr><th>Date / Per</th><th>Class / Subj</th><th>Absent</th><th>Substitute</th></tr></thead>
+                            <tbody>
+                                {% for a in recent_assignments %}
+                                <tr>
+                                    <td>{{ a.vacancy_date }} P{{ a.period_number }}</td>
+                                    <td>{{ a.class_name }} ({{ a.subject_name }})</td>
+                                    <td>{{ a.absent_teacher_name }}</td>
+                                    <td>
+                                        <strong>{{ a.substitute_teacher_name }}</strong>
+                                        {% if a.is_override %}<span class="badge bg-warning text-dark">Override</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No substitute assignments approved yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

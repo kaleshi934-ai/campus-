@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Login — TeachMate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3" style="color: #0f766e;">Sign In to TeachMate</h1>
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Sample School Demo Accounts</h2>
+                <p class="text-muted small">
+                    Non-sensitive demo accounts for testing TeachMate independently:
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>School Admin / Principal</td><td><code>school_admin</code></td><td><code>Admin@123</code></td></tr>
+                            <tr><td>Teacher (Math / Sci)</td><td><code>teacher1</code></td><td><code>Teacher@123</code></td></tr>
+                            <tr><td>Teacher (Sci / CS)</td><td><code>teacher2</code></td><td><code>Teacher@123</code></td></tr>
+                            <tr><td>Teacher (Eng / Soc)</td><td><code>teacher3</code></td><td><code>Teacher@123</code></td></tr>
+                            <tr><td>Teacher (Math / CS)</td><td><code>teacher4</code></td><td><code>Teacher@123</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

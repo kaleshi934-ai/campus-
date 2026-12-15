@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Classes, Timetable & Rules — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Classes, Timetable &amp; Configurable Workload Rules</h1>
+        <p class="text-muted mb-0">Double-booking of a class or teacher in the same period is automatically prevented.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">1. School Classes</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_class">
+                    <div class="col-8"><input type="text" name="name" class="form-control form-control-sm" placeholder="Class Name (e.g. Grade 7A)" required></div>
+                    <div class="col-4"><button type="submit" class="btn btn-success btn-sm w-100">Add Class</button></div>
+                </form>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for c in classes %}<span class="badge bg-light text-dark border">{{ c.name }}</span>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">2. Configurable School Workload Rules</h2>
+                {% if rules %}
+                <form method="post" class="row g-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="update_rules">
+                    <div class="col-md-6">
+                        <label class="form-label small">Max Periods / Day</label>
+                        <input type="number" name="max_periods_per_day" min="1" max="8" value="{{ rules.max_periods_per_day }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Max Substitutions / Week</label>
+                        <input type="number" name="max_substitutions_per_week" min="0" max="20" value="{{ rules.max_substitutions_per_week }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Same-Subject Expertise Bonus Points</label>
+                        <input type="number" name="prefer_same_subject_bonus" min="0" max="100" value="{{ rules.prefer_same_subject_bonus }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-12 form-check ms-2">
+                        <input class="form-check-input" type="checkbox" name="allow_admin_override" value="1" id="ovChk" {{ 'checked' if rules.allow_admin_override }}>
+                        <label class="form-check-label small" for="ovChk">Allow admin override (with logged reason)</label>
+                    </div>
+                    <div class="col-12 form-check ms-2">
+                        <input class="form-check-input" type="checkbox" name="allow_volunteer_withdraw" value="1" id="wdChk" {{ 'checked' if rules.allow_volunteer_withdraw }}>
+                        <label class="form-check-label small" for="wdChk">Allow teachers to withdraw volunteer request before approval</label>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-success btn-sm w-100">Save School Rules</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">3. Weekly Timetable</h2>
+                <form method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_slot">
+                    <div class="col-md-2">
+                        <select name="day_of_week" class="form-select form-select-sm" required>
+                            {% for d, name in day_names.items() %}<option value="{{ d }}">{{ name[:3] }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="period_number" min="1" max="8" value="1" class="form-control form-control-sm" placeholder="Per" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="class_id" class="form-select form-select-sm" required>
+                            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="subject_id" class="form-select form-select-sm" required>
+                            {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="teacher_id" class="form-select form-select-sm" required>
+                            {% for t in teachers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success btn-sm">Add Timetable Slot</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Day</th><th>Period</th><th>Class</th><th>Subject</th><th>Teacher</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in slots %}
+                            <tr>
+                                <td>{{ day_names[s.day_of_week] }}</td>
+                                <td>P{{ s.period_number }}</td>
+                                <td>{{ s.class_name }}</td>
+                                <td><code>{{ s.subject_code }}</code></td>
+                                <td>{{ s.teacher_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

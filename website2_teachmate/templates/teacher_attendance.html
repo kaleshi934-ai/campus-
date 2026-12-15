@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance & Absence — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Daily &amp; Period-wise Attendance / Absence</h1>
+        <p class="text-muted mb-0">Submitting an absence automatically identifies affected timetable periods for substitution.</p>
+    </div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3" style="color: #0f766e;">Submit Attendance</h2>
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="attendance_date" class="form-label small">Date (Mon–Fri)</label>
+                        <input type="date" id="attendance_date" name="attendance_date" value="{{ today_str }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="status" class="form-label small">Attendance Status</label>
+                        <select id="status" name="status" class="form-select form-select-sm" required>
+                            <option value="present">Present (Full Day)</option>
+                            <option value="full_day_absent">Full-Day Absence</option>
+                            <option value="period_absent">Period-wise Absence</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Select Periods (only needed for Period-wise Absence)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for p in range(1, 9) %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="absent_periods" value="{{ p }}" id="per{{ p }}">
+                                    <label class="form-check-label small" for="per{{ p }}">P{{ p }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reason" class="form-label small">Reason / Note</label>
+                        <input type="text" id="reason" name="reason" class="form-control form-control-sm" placeholder="e.g. Medical leave, workshop duty">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Save Attendance</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">My Attendance &amp; Absence Submissions</h2>
+                {% if history %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0 small">
+                            <thead class="table-light">
+                                <tr><th>Date</th><th>Status</th><th>Periods</th><th>Reason</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for h in history %}
+                                <tr>
+                                    <td>{{ h.attendance_date }}</td>
+                                    <td>
+                                        {% if h.status == 'present' %}
+                                            <span class="badge bg-success">Present</span>
+                                        {% elif h.status == 'full_day_absent' %}
+                                            <span class="badge bg-danger">Full-Day Absent</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Period Absent</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ h.absent_periods or ('All' if h.status == 'full_day_absent' else '—') }}</td>
+                                    <td>{{ h.reason or '—' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No attendance records submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

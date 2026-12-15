@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Workload & Allocation Reports — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">School Workload &amp; Allocation Reports</h1>
+        <p class="text-muted mb-0">Track regular teaching load, substitute assignments, and overrides across teachers.</p>
+    </div>
+    <button type="button" class="btn btn-outline-success btn-sm" onclick="window.print()">Print Report</button>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-success btn-sm w-100">Update Report</button>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Teacher Workload Summary ({{ start_date }} to {{ end_date }})</h2>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0 small">
+                <thead class="table-light">
+                    <tr><th>Teacher</th><th>Emp Code</th><th>Department</th><th>Regular Periods</th><th>Substitutions</th><th>Total Load</th></tr>
+                </thead>
+                <tbody>
+                    {% for w in teacher_workloads %}
+                    <tr>
+                        <td>{{ w.teacher.full_name }}</td>
+                        <td><code>{{ w.teacher.employee_code }}</code></td>
+                        <td>{{ w.teacher.department }}</td>
+                        <td>{{ w.regular_periods }}</td>
+                        <td>{{ w.substitutions }}</td>
+                        <td><strong>{{ w.total_load }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Allocations &amp; Overrides in Date Range</h2>
+        {% if allocations %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Absent</th><th>Substitute</th><th>Mode / Reason</th></tr></thead>
+                    <tbody>
+                        {% for a in allocations %}
+                        <tr>
+                            <td>{{ a.vacancy_date }}</td>
+                            <td>P{{ a.period_number }}</td>
+                            <td>{{ a.class_name }}</td>
+                            <td>{{ a.subject_name }}</td>
+                            <td>{{ a.absent_teacher_name }}</td>
+                            <td><strong>{{ a.substitute_teacher_name }}</strong></td>
+                            <td>
+                                {% if a.is_override %}
+                                    <span class="badge bg-warning text-dark">Override</span> {{ a.override_reason }}
+                                {% else %}
+                                    Recommended (Score {{ a.recommendation_score }})
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">No substitute allocations in this date range.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Vacant Periods & Volunteer Board — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Vacant Periods &amp; Volunteer Board</h1>
+        <p class="text-muted mb-0">
+            Volunteering signals willingness, not confirmation — final substitute assignment requires administrator approval.
+        </p>
+    </div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+{% if board_items %}
+    {% for item in board_items %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <h2 class="h6 mb-1">
+                        {{ item.vacancy.vacancy_date }} ({{ day_names[item.vacancy.day_of_week] }}) ·
+                        Period {{ item.vacancy.period_number }} ·
+                        <strong>{{ item.vacancy.class_name }}</strong>
+                    </h2>
+                    <div class="small text-muted">
+                        Subject: <code>{{ item.vacancy.subject_code }}</code> {{ item.vacancy.subject_name }} ·
+                        Absent Teacher: {{ item.vacancy.absent_teacher_name }}
+                    </div>
+                </div>
+                <div>
+                    {% if item.is_eligible %}
+                        <span class="badge bg-success">Eligible ({{ item.eligible_info.expertise_level }} match · Score {{ item.eligible_info.score }})</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Not Eligible</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if item.is_eligible %}
+                <div class="small text-muted mb-3">Rule ranking: {{ item.eligible_info.explanation }}</div>
+                {% if item.my_volunteer_status == 'volunteered' %}
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-info text-dark">You volunteered (pending admin approval)</span>
+                        {% if rules.allow_volunteer_withdraw %}
+                        <form method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="vacancy_id" value="{{ item.vacancy.id }}">
+                            <input type="hidden" name="action" value="withdraw">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw Request</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <form method="post" class="row g-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="vacancy_id" value="{{ item.vacancy.id }}">
+                        <input type="hidden" name="action" value="volunteer">
+                        <div class="col-md-8">
+                            <input type="text" name="note" class="form-control form-control-sm" placeholder="Optional note for administrator">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Volunteer for This Period</button>
+                        </div>
+                    </form>
+                {% endif %}
+            {% else %}
+                <div class="small text-danger mb-0">
+                    Blocked by eligibility/workload rules: {{ item.ineligible_reasons|join('; ') }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info">No open vacant periods right now.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}My Workload Report — TeachMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">My Workload Report</h1>
+        <p class="text-muted mb-0">Regular scheduled periods plus approved substitutions across a date range.</p>
+    </div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-success btn-sm w-100">Filter Date Range</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Regular Timetable Periods</div><div class="h2 fw-bold text-primary mb-0">{{ regular_periods }}</div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Approved Substitutions</div><div class="h2 fw-bold text-success mb-0">{{ sub_count }}</div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Total Teaching Load</div><div class="h2 fw-bold text-dark mb-0">{{ total_periods }}</div></div></div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Substitutions in Selected Range ({{ start_date }} to {{ end_date }})</h2>
+        {% if subs_in_range %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th></tr></thead>
+                    <tbody>
+                        {% for s in subs_in_range %}
+                        <tr><td>{{ s.vacancy_date }}</td><td>P{{ s.period_number }}</td><td>{{ s.class_name }}</td><td>{{ s.subject_name }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">No substitutions in this date range.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

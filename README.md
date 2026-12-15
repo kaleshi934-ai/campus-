@@ -84,4 +84,6 @@ When we build each website, it will include:
 
 ## Progress Log
 
-- **2026-12-15 — Stage 0 Complete:** Created the `EduSphere` project directory structure inside `C:\Users\USER\.gemini\antigravity\scratch\EduSphere` and added this root `README.md`. Next step: confirm Python setup and begin Stage 1 (KTU Academic360).
+- **2026-12-15 — Stage 0 Complete:** Created the `EduSphere` project directory structure inside `C:\Users\USER\.gemini\antigravity\scratch\EduSphere` and added this root `README.md`.
+- **2026-12-15 — Stage 1 Complete (Website 1: KTU Academic360):** Built, tested (`13/13` tests passing), and verified independently on port `5001` (6 subjects, attendance & configurable rules, internal marks & publication, correction requests, activity certificate upload & advisor verification, reports & audit logs).
+- **2026-12-15 — Stage 2 Complete (Website 2: TeachMate):** Built, tested (`5/5` tests passing), and verified independently on port `5002` (teacher/admin auth, timetable & workload rules, absence reporting & automatic vacancy detection, rule-based eligibility & fairness ranking, volunteer board, admin approval/override with anti-double-booking, substitution history & workload reports). Next: Stage 3 (Website 3: SyllabusSync).
